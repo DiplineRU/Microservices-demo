@@ -1,38 +1,38 @@
-Microservices-demo (minimal local version)
+Микросервисы-демонстрационная версия (минимальная локальная версия)
 =========================================
 
-Structure:
-- service-discovery          - Eureka server
-- config-server              - Spring Cloud Config (native, serves files from config-repo)
-- api-gateway                - Spring Cloud Gateway
-- user-service               - Minimal REST service (in-memory)
-- product-service            - Minimal REST service (in-memory)
-- order-service              - Minimal REST service (in-memory)
-- config-repo                - configuration files used by config-server
-- pom.xml                    - parent multi-module pom
+Структура:
+- service-discovery - сервер Eureka
+- config-сервер - Spring Cloud Config (собственный, обслуживает файлы из config-repo)
+- api-шлюз - Spring Cloud Gateway
+- пользовательский сервис - Минимальный REST-сервис (в памяти)
+- продукт-услуга - Минимальный REST-сервис (в памяти)
+- заказ-услуга - Минимальный REST-сервис (в памяти)
+- config-repo - файлы конфигурации, используемые config-сервером
+- pom.xml - родительский многомодульный pom
 
-Run locally (without Docker)
-1. Install Java 21 and Maven.
-2. (Optional) Create local MySQL if you want DB support:
-   - CREATE DATABASE microservices;
-   - CREATE USER 'demo'@'localhost' IDENTIFIED BY 'demo';
-   - GRANT ALL PRIVILEGES ON microservices.* TO 'demo'@'localhost';
-3. Build:
-   mvn clean install -DskipTests
-4. Run modules (in this order):
-   - mvn -pl service-discovery spring-boot:run
-   - mvn -pl config-server spring-boot:run
-   - mvn -pl api-gateway spring-boot:run
-   - mvn -pl user-service spring-boot:run
-   - mvn -pl product-service spring-boot:run
-   - mvn -pl order-service spring-boot:run
+Запускается локально (без Docker)
+1. Установите Java 17 и Maven.
+2. (Необязательно) Создайте локальный MySQL, если вам нужна поддержка БД:
+   - СОЗДАЙТЕ микросервисы БАЗ ДАННЫХ;
+   - СОЗДАТЬ ПОЛЬЗОВАТЕЛЯ "demo"@"localhost", ОБОЗНАЧЕННОГО КАК "demo";
+   - ПРЕДОСТАВИТЬ ВСЕ ПРИВИЛЕГИИ ДЛЯ микросервисов.* ДЛЯ "demo"@"localhost";
+3. Сборка:
+   чистая установка mvn -DskipTests
+4. Запустите модули (в таком порядке):
+   - mvn -pl service-discovery spring-boot: запустите
+   - mvn -pl config-сервер spring-boot:запустите
+   - mvn -pl api-шлюз spring-boot:запустите
+   - весенняя загрузка пользовательской службы mvn -pl:запустить
+   - загрузка продукта-сервиса mvn -pl: запуск
+   - загрузка заказа-сервиса mvn -pl:запуск
 
-Checks:
-- Eureka UI: http://localhost:8761
-- Config Server: http://localhost:8888/user-service/default
-- Gateway: http://localhost:8080/users -> routes to user-service
-- User API: http://localhost:8081/users
+Проверки:
+- Пользовательский интерфейс Eureka: http://localhost:8761
+- Сервер настройки: http://localhost:8888/user-service/default
+- Шлюз: http://localhost:8080/users -> маршруты к пользовательскому сервису
+- Пользовательский API: http://localhost:8081/users
 
-Notes:
-- Services are minimal and use in-memory sample endpoints so you can test routing without DB.
-- Config-server is set to 'native' mode and reads files from config-repo folder.
+Записи:
+- Сервисы минимальны и используют примеры конечных точек в памяти, поэтому вы можете протестировать маршрутизацию без использования базы данных.
+- Config-server настроен на "собственный" режим и считывает файлы из папки config-repo.
