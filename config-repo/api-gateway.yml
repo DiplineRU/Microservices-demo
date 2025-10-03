@@ -1,32 +1,11 @@
 spring:
   application:
     name: api-gateway
-
   cloud:
     gateway:
       discovery:
         locator:
           enabled: true
-      routes:
-        - id: user_route
-          uri: lb://user-service
-          predicates:
-            - Path=/users/**
-        - id: product_route
-          uri: lb://product-service
-          predicates:
-            - Path=/products/**
-        - id: order_route
-          uri: lb://order-service
-          predicates:
-            - Path=/orders/**
-
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info,metrics
-
 server:
   port: 8080
 

@@ -1,21 +1,29 @@
 package com.example.productservice.controller;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import com.example.productservice.entity.Product;
+import com.example.productservice.service.ProductService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
-import java.util.Map;
-import java.util.Arrays;
 
 @RestController
 @RequestMapping("/products")
+@RequiredArgsConstructor
 public class ProductController {
+    private final ProductService productService;
+
+    @PostMapping
+    public ResponseEntity<Product> create(@Valid @RequestBody Product p) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(productService.create(p));
+    }
 
     @GetMapping
-    public List<Map<String,Object>> all() {
-        return Arrays.asList(
-            Map.of("id", 1, "name", "Product One"),
-            Map.of("id", 2, "name", "Product Two")
-        );
-    }
+    public List<Product> all() { return productService.findAll(); }
+
+    @GetMapping("/{id}")
+    public Product get(@PathVariable Long id) { return productService.findById(id); }
 }
