@@ -1,3 +1,9 @@
-server:\n  port:
-  8083\n\nspring:\n  application:\n    name:
-    order-service\n\neureka:\n  client:\n    service-url:\n      defaultZone: http://localhost:8761/eureka/\n
+server:
+  port: 8083
+spring:
+  application:
+    name: order-service
+  eureka:
+    client:
+      service-url:
+        defaultZone: http://localhost:8761/eureka/
