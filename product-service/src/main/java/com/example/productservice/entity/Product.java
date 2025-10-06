@@ -10,19 +10,22 @@ import java.math.BigDecimal;
 
 @Entity
 @Table(name = "products")
-@Data
+@Data //?
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class Product {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank
     private String name;
 
-    @Positive
-    private BigDecimal price;
+    private String description;
+    private double price;
+    private int quantity;
 
-    @PositiveOrZero
-    private Integer stock;
 }

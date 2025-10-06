@@ -7,15 +7,18 @@ import lombok.*;
 
 @Entity
 @Table(name = "users")
-@Data
+@Data //?
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class User {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @NotBlank
-    private String name;
+    private String username;
 
     @Email
     @Column(unique = true, nullable = false)
@@ -23,4 +26,6 @@ public class User {
 
     @NotBlank
     private String password;
+
+
 }

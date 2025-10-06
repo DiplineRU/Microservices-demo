@@ -19,46 +19,33 @@ import java.util.Map;
 @Service
 @RequiredArgsConstructor
 public class OrderService {
-    private final OrderRepository orderRepository;
-    private final UserClient userClient;
-    private final ProductClient productClient;
+    private final OrderRepository repository;
 
-    @CircuitBreaker(name = "orderCB", fallbackMethod = "fallbackCreate")
-    public Order createOrder(Long userId, Map<Long,Integer> productMap) {
-        // validate user
-        UserDto user = userClient.getUser(userId);
-        if (user == null) {
-            throw new EntityNotFoundException("User not found: " + userId);
-        }
-
-        Order order = new Order();
-        order.setUserId(userId);
-
-        List<OrderItem> items = new ArrayList<>();
-        for (var entry : productMap.entrySet()) {
-            ProductDto p = productClient.getProduct(entry.getKey());
-            if (p == null) {
-                throw new EntityNotFoundException("Product not found: " + entry.getKey());
-            }
-            OrderItem item = new OrderItem();
-            item.setProductId(p.getId());
-            item.setQuantity(entry.getValue());
-            item.setOrder(order);
-            items.add(item);
-        }
-        order.setItems(items);
-        return orderRepository.save(order);
-    }
-
-    public Order fallbackCreate(Long userId, Map<Long,Integer> productMap, Throwable t) {
-        throw new IllegalStateException("Order creation failed - downstream service unavailable", t);
-    }
-
-    public List<Order> findByUser(Long userId) {
-        return orderRepository.findByUserId(userId);
+    public List<Order> getAll() {
+        return repository.findAll();
     }
 
     public Order getById(Long id) {
-        return orderRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Order not found: " + id));
+        return repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+    }
+
+    public Order create(Order order) {
+        // простая бизнес-логика вычисляем общую стоимость
+        order.setTotalPrice(order.getQuantity() * 100.0); // заглушка, пока нет ProductService связи
+        return repository.save(order);
+    }
+
+    public Order update(Long id, Order newOrder) {
+        Order order = getById(id);
+        order.setUserId(newOrder.getUserId());
+        order.setProductId(newOrder.getProductId());
+        order.setQuantity(newOrder.getQuantity());
+        order.setTotalPrice(newOrder.getTotalPrice());
+        return repository.save(order);
+    }
+
+    public void delete(Long id) {
+        repository.deleteById(id);
     }
 }

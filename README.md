@@ -1,38 +1,225 @@
-Микросервисы-демонстрационная версия (минимальная локальная версия)
-=========================================
 
-Структура:
-- service-discovery - сервер Eureka
-- config-сервер - Spring Cloud Config (собственный, обслуживает файлы из config-repo)
-- api-шлюз - Spring Cloud Gateway
-- пользовательский сервис - Минимальный REST-сервис (в памяти)
-- продукт-услуга - Минимальный REST-сервис (в памяти)
-- заказ-услуга - Минимальный REST-сервис (в памяти)
-- config-repo - файлы конфигурации, используемые config-сервером
-- pom.xml - родительский многомодульный pom
+# 🧩 Microservices Demo (Spring Cloud)
 
-Запускается локально (без Docker)
-1. Установите Java 17 и Maven.
-2. (Необязательно) Создайте локальный MySQL, если вам нужна поддержка БД:
-   - СОЗДАЙТЕ микросервисы БАЗ ДАННЫХ;
-   - СОЗДАТЬ ПОЛЬЗОВАТЕЛЯ "demo"@"localhost", ОБОЗНАЧЕННОГО КАК "demo";
-   - ПРЕДОСТАВИТЬ ВСЕ ПРИВИЛЕГИИ ДЛЯ микросервисов.* ДЛЯ "demo"@"localhost";
-3. Сборка:
-   чистая установка mvn -DskipTests
-4. Запустите модули (в таком порядке):
-   - mvn -pl service-discovery spring-boot: запустите
-   - mvn -pl config-сервер spring-boot:запустите
-   - mvn -pl api-шлюз spring-boot:запустите
-   - весенняя загрузка пользовательской службы mvn -pl:запустить
-   - загрузка продукта-сервиса mvn -pl: запуск
-   - загрузка заказа-сервиса mvn -pl:запуск
+## 📘 Описание проекта
+Этот проект — демонстрация микросервисной архитектуры на **Spring Boot** и **Spring Cloud**.
 
-Проверки:
-- Пользовательский интерфейс Eureka: http://localhost:8761
-- Сервер настройки: http://localhost:8888/user-service/default
-- Шлюз: http://localhost:8080/users -> маршруты к пользовательскому сервису
-- Пользовательский API: http://localhost:8081/users
+Приложение состоит из нескольких независимых микросервисов, которые взаимодействуют между собой через **Eureka Discovery Server** и маршрутизируются через **API Gateway**.
 
-Записи:
-- Сервисы минимальны и используют примеры конечных точек в памяти, поэтому вы можете протестировать маршрутизацию без использования базы данных.
-- Config-server настроен на "собственный" режим и считывает файлы из папки config-repo.
+Каждый микросервис имеет собственную базу данных (MySQL) и реализует CRUD-операции.
+
+---
+
+## ⚙️ Используемые технологии
+
+| Технология | Назначение |
+|-------------|------------|
+| **Java 17** | Основной язык проекта |
+| **Spring Boot 3.5.6** | Фреймворк для разработки микросервисов |
+| **Spring Cloud 2023.0.3** | Инфраструктура микросервисов (Config, Eureka, Gateway) |
+| **Spring Cloud Config** | Централизованное управление конфигурацией |
+| **Spring Cloud Netflix Eureka** | Регистрация и обнаружение микросервисов |
+| **Spring Cloud Gateway** | API Gateway для маршрутизации запросов |
+| **Spring Boot Actuator** | Мониторинг и метрики сервисов |
+| **Spring Data JPA (MySQL)** | Работа с базой данных |
+| **Lombok** | Упрощение кода моделей и сервисов |
+
+---
+
+## 🏗️ Архитектура микросервисов
+
+```
+                   ┌─────────────────────┐
+                   │  Config Server      │
+                   │  (порт 8888)        │
+                   └─────────┬───────────┘
+                             │
+                             ▼
+ ┌──────────────────────┐       ┌──────────────────────┐
+ │   Eureka Server      │ <---->│   API Gateway        │
+ │  (service-discovery) │       │ (порт 8080)          │
+ └──────────┬───────────┘       └─────────┬────────────┘
+            │                              │
+            │                              │
+   ┌────────▼────────┐       ┌─────────────▼─────────────┐
+   │  user-service   │       │  product-service          │
+   │  (порт 8081)    │       │  (порт 8082)              │
+   └────────┬────────┘       └─────────────┬─────────────┘
+            │                              │
+            └──────────────┬───────────────┘
+                           ▼
+                  ┌───────────────────────┐
+                  │   order-service       │
+                  │   (порт 8083)         │
+                  └───────────────────────┘
+```
+
+---
+
+## 📦 Модули проекта
+
+| Модуль | Назначение | Порт |
+|--------|-------------|------|
+| **config-server** | Центральный сервер конфигурации (Spring Cloud Config) | `8888` |
+| **service-discovery** | Eureka Server для регистрации сервисов | `8761` |
+| **api-gateway** | Шлюз для маршрутизации API | `8080` |
+| **user-service** | CRUD сервис пользователей | `8081` |
+| **product-service** | CRUD сервис товаров | `8082` |
+| **order-service** | CRUD сервис заказов | `8083` |
+
+---
+
+## 🧩 Описание микросервисов
+
+### 1. Config Server
+- Располагается в модуле `config-server`
+- Отвечает за централизованную конфигурацию
+- Поднимается на порту **8888**
+- Активируется аннотацией:
+  ```java
+  @EnableConfigServer
+  ```
+
+---
+
+### 2. Service Discovery (Eureka Server)
+- Располагается в модуле `service-discovery`
+- Поднимается на порту **8761**
+- Панель Eureka доступна по адресу:
+  ```
+  http://localhost:8761
+  ```
+- Содержит CRUD API для тестирования (`ServiceInfo`):
+    - `GET /services` — получить все записи
+    - `POST /services` — создать запись
+    - `GET /services/{id}` — получить запись
+    - `PUT /services/{id}` — обновить запись
+    - `DELETE /services/{id}` — удалить запись
+
+---
+
+### 3. API Gateway
+- Располагается в модуле `api-gateway`
+- Маршрутизирует запросы к микросервисам через Eureka:
+  ```yaml
+  spring:
+    cloud:
+      gateway:
+        discovery:
+          locator:
+            enabled: true
+  ```
+- Пример маршрута:
+  ```
+  http://localhost:8080/user-service/users
+  ```
+
+---
+
+### 4. User Service
+- Отвечает за управление пользователями.
+- CRUD API:
+    - `GET /users` — получить всех пользователей
+    - `POST /users` — создать пользователя
+    - `GET /users/{id}` — получить по ID
+    - `PUT /users/{id}` — обновить пользователя
+    - `DELETE /users/{id}` — удалить пользователя
+
+---
+
+### 5. Product Service
+- Управляет товарами.
+- CRUD API:
+    - `GET /products` — получить все товары
+    - `POST /products` — создать товар
+    - `GET /products/{id}` — получить по ID
+    - `PUT /products/{id}` — обновить товар
+    - `DELETE /products/{id}` — удалить товар
+
+---
+
+### 6. Order Service
+- Управляет заказами.
+- CRUD API:
+    - `GET /orders` — получить все заказы
+    - `POST /orders` — создать заказ
+    - `GET /orders/{id}` — получить по ID
+    - `PUT /orders/{id}` — обновить заказ
+    - `DELETE /orders/{id}` — удалить заказ
+
+---
+
+## 🔧 Сборка и запуск
+
+### 🧱 1. Сборка проекта
+```bash
+mvn clean install
+```
+
+### 🚀 2. Запуск поочередно
+
+1️⃣ Запустить **Config Server**
+```bash
+cd config-server
+mvn spring-boot:run
+```
+
+2️⃣ Запустить **Service Discovery**
+```bash
+cd service-discovery
+mvn spring-boot:run
+```
+
+3️⃣ Запустить **API Gateway**
+```bash
+cd api-gateway
+mvn spring-boot:run
+```
+
+4️⃣ Запустить микросервисы:
+```bash
+cd user-service && mvn spring-boot:run
+cd product-service && mvn spring-boot:run
+cd order-service && mvn spring-boot:run
+```
+
+---
+
+## 📊 Мониторинг и метрики
+Каждый микросервис имеет Actuator:
+```
+GET /actuator/health
+GET /actuator/info
+```
+
+---
+
+## 🧠 Полезные ссылки
+
+| Назначение | URL |
+|-------------|-----|
+| **Eureka Dashboard** | [http://localhost:8761](http://localhost:8761) |
+| **API Gateway (через Discovery)** | [http://localhost:8080/user-service/users](http://localhost:8080/user-service/users) |
+| **User Service** | [http://localhost:8081/users](http://localhost:8081/users) |
+| **Product Service** | [http://localhost:8082/products](http://localhost:8082/products) |
+| **Order Service** | [http://localhost:8083/orders](http://localhost:8083/orders) |
+
+---
+
+## ✅ Статус выполнения требований
+
+| Требование | Статус |
+|-------------|--------|
+| Минимум 3 микросервиса | ✅ 6 сервисов |
+| Spring Cloud Config | ✅ Настроен |
+| Eureka Discovery | ✅ Настроен |
+| API Gateway | ✅ Настроен |
+| Circuit Breaker | ⛔ (пока не добавлен) |
+| Мониторинг и логирование (Actuator) | ✅ |
+| Документация API | ⛔ (Swagger пока не добавлен) |
+
+---
+
+## 📄 Автор
+**Gulyan TestProject**  
+Microservices Demo — учебный проект с архитектурой Spring Cloud.

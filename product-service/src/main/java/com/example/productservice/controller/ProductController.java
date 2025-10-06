@@ -16,14 +16,29 @@ import java.util.List;
 public class ProductController {
     private final ProductService productService;
 
-    @PostMapping
-    public ResponseEntity<Product> create(@Valid @RequestBody Product p) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(productService.create(p));
+    @GetMapping
+    public List<Product> getAll() {
+        return service.getAll();
     }
 
-    @GetMapping
-    public List<Product> all() { return productService.findAll(); }
-
     @GetMapping("/{id}")
-    public Product get(@PathVariable Long id) { return productService.findById(id); }
+    public ResponseEntity<Product> getById(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getById(id));
+    }
+
+    @PostMapping
+    public ResponseEntity<Product> create(@RequestBody Product product) {
+        return ResponseEntity.ok(service.create(product));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Product> update(@PathVariable Long id, @RequestBody Product newProduct) {
+        return ResponseEntity.ok(service.update(id, newProduct));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        service.delete(id);
+        return ResponseEntity.noContent().build();
+    }
 }

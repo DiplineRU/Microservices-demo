@@ -23,4 +23,21 @@ public class UserService {
         return userRepository.findById(id)
             .orElseThrow(() -> new EntityNotFoundException("User not found: " + id));
     }
+
+    public User create(User user) {
+        return userRepository.save(user);
+    }
+
+    public User update(Long id, User newUser) {
+        User user = getById(id);
+        user.setUsername(newUser.getUsername());
+        user.setEmail(newUser.getEmail());
+        user.setPassword(newUser.getPassword());
+        return userRepository.save(id);
+    }
+
+    public void delete(Long id) {
+        userRepository.deleteById(id);
+    }
+
 }
