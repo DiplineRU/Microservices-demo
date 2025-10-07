@@ -208,18 +208,27 @@ GET /actuator/info
 
 ## ✅ Статус выполнения требований
 
-| Требование | Статус |
-|-------------|--------|
+| Требование | Статус       |
+|-------------|--------------|
 | Минимум 3 микросервиса | ✅ 6 сервисов |
-| Spring Cloud Config | ✅ Настроен |
-| Eureka Discovery | ✅ Настроен |
-| API Gateway | ✅ Настроен |
-| Circuit Breaker | ⛔ (пока не добавлен) |
-| Мониторинг и логирование (Actuator) | ✅ |
-| Документация API | ⛔ (Swagger пока не добавлен) |
+| Spring Cloud Config | ✅ Настроен   |
+| Eureka Discovery | ✅ Настроен   |
+| API Gateway | ✅ Настроен   |
+| Мониторинг и логирование (Actuator) | ✅ Настроен   |
+| Документация API | ✅ Настроен   |
+
+---
+## 📚 Swagger UI для каждого микросервиса
+
+Swagger UI для каждого сервиса доступен по следующим URL:
+
+- **user-service**: [http://localhost:8081/swagger-ui.html](http://localhost:8081/swagger-ui.html)
+- **product-service**: [http://localhost:8082/swagger-ui.html](http://localhost:8082/swagger-ui.html)
+- **order-service**: [http://localhost:8083/swagger-ui.html](http://localhost:8083/swagger-ui.html)
 
 ---
 
+
 ## 📄 Автор
-**Gulyan TestProject**  
+**Gulyan Artem**  
 Microservices Demo — учебный проект с архитектурой Spring Cloud.
