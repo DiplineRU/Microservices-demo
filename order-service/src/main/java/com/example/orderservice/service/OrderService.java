@@ -1,20 +1,11 @@
 package com.example.orderservice.service;
 
-import com.example.orderservice.client.ProductClient;
-import com.example.orderservice.client.UserClient;
-import com.example.orderservice.dto.ProductDto;
-import com.example.orderservice.dto.UserDto;
 import com.example.orderservice.entity.Order;
-import com.example.orderservice.entity.OrderItem;
 import com.example.orderservice.repository.OrderRepository;
-import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 @Service
 @RequiredArgsConstructor

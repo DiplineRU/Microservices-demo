@@ -1,31 +1,34 @@
 package com.example.userservice.controller;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import com.example.userservice.entity.User;
+import com.example.userservice.service.UserService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Arrays;
 
 @RestController
 @RequestMapping("/users")
-@RequuredArgsConstructor
+@RequiredArgsConstructor
 public class UserController {
 
-    private  final UserService userService;
+    private final UserService userService;
 
     @GetMapping
     public List<User> getAll() {
-        return userService.getAll();
+        return userService.findAll();
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<User> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(userService.getById(id));
+        return ResponseEntity.ok(userService.findById(id));
     }
 
     @PostMapping
-    public ReponseEntity<User> create(@RequestBody User user) {
+    public ResponseEntity<User> create(@RequestBody User user) {
         return ResponseEntity.ok(userService.create(user));
     }
 
@@ -40,13 +43,5 @@ public class UserController {
         userService.delete(id);
         return ResponseEntity.noContent().build();
     }
-
-    /*@GetMapping
-    public List<Map<String,Object>> all() {
-        return Arrays.asList(
-            Map.of("id", 1, "name", "User One"),
-            Map.of("id", 2, "name", "User Two")
-        );
-    }*/
 
 }

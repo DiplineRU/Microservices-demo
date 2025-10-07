@@ -18,27 +18,27 @@ public class ProductController {
 
     @GetMapping
     public List<Product> getAll() {
-        return service.getAll();
+        return productService.getAll();
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<Product> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(service.getById(id));
+        return ResponseEntity.ok(productService.findById(id));
     }
 
     @PostMapping
     public ResponseEntity<Product> create(@RequestBody Product product) {
-        return ResponseEntity.ok(service.create(product));
+        return ResponseEntity.ok(productService.create(product));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<Product> update(@PathVariable Long id, @RequestBody Product newProduct) {
-        return ResponseEntity.ok(service.update(id, newProduct));
+        return ResponseEntity.ok(productService.update(id, newProduct));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        service.delete(id);
+        productService.delete(id);
         return ResponseEntity.noContent().build();
     }
 }
